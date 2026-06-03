@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: cloudcost-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./backend/app:/app/app
+      - ./mlflow:/app/mlflow
+    environment:
+      - MLFLOW_TRACKING_URI=file:/app/mlflow
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: cloudcost-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.10.2
+    container_name: cloudcost-mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlflow:/mlflow
+    command: mlflow server --host 0.0.0.0 --backend-store-uri file:/mlflow
+    restart: unless-stopped
