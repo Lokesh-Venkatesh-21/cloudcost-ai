@@ -12,14 +12,26 @@ from app.ml.forecaster import ProphetXGBForecaster
 from app.models.schemas import (
     AnomalyOut,
     AnomalyResponse,
+    CapacityPlanResponse,
     CostPoint,
     CostSummary,
     ForecastPoint,
     ForecastResponse,
     HealthResponse,
+    PricingOptimizationResponse,
+    RevenueOptimizationResponse,
     ServiceCost,
+    UnitEconomicsResponse,
+    WhatIfResponse,
 )
 from app.services.data_loader import CURLoader
+from app.services.finops_analytics import (
+    capacity_plan,
+    pricing_optimization,
+    revenue_optimization,
+    unit_economics,
+    what_if,
+)
 
 router = APIRouter()
 
@@ -151,3 +163,57 @@ def anomalies(z_threshold: float = Query(3.0, ge=1.0, le=10.0)):
         total_detected=len(out),
         high_severity_count=sum(1 for a in out if a.severity == "high"),
     )
+
+
+@router.get("/analytics/unit-economics", response_model=UnitEconomicsResponse)
+def unit_economics_route():
+    return UnitEconomicsResponse(**unit_economics(_data()))
+
+
+@router.get("/analytics/pricing-optimization", response_model=PricingOptimizationResponse)
+def pricing_optimization_route(
+    target_commitment_pct: float = Query(0.85, ge=0.0, le=1.0),
+):
+    return PricingOptimizationResponse(
+        **pricing_optimization(_data(), target_commitment_pct=target_commitment_pct)
+    )
+
+
+@router.get("/analytics/capacity-plan", response_model=CapacityPlanResponse)
+def capacity_plan_route(
+    forecast_growth_pct: float = Query(0.45, ge=-0.5, le=2.0),
+    target_utilization_pct: float = Query(0.72, ge=0.2, le=0.95),
+):
+    return CapacityPlanResponse(
+        **capacity_plan(
+            _data(),
+            forecast_growth_pct=forecast_growth_pct,
+            target_utilization_pct=target_utilization_pct,
+        )
+    )
+
+
+@router.get("/analytics/revenue-optimization", response_model=RevenueOptimizationResponse)
+def revenue_optimization_route():
+    return RevenueOptimizationResponse(**revenue_optimization(_data()))
+
+
+@router.get("/analytics/what-if", response_model=WhatIfResponse)
+def what_if_route(
+    service: str = Query(...),
+    usage_growth_pct: float = Query(0.20, ge=-0.9, le=3.0),
+    price_change_pct: float = Query(0.0, ge=-0.9, le=2.0),
+    commitment_coverage_pct: float = Query(0.60, ge=0.0, le=1.0),
+):
+    try:
+        return WhatIfResponse(
+            **what_if(
+                _data(),
+                service=service,
+                usage_growth_pct=usage_growth_pct,
+                price_change_pct=price_change_pct,
+                commitment_coverage_pct=commitment_coverage_pct,
+            )
+        )
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc

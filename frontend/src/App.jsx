@@ -2,6 +2,7 @@ import { Routes, Route, NavLink } from 'react-router-dom'
 import Dashboard from './pages/Dashboard.jsx'
 import Forecast from './pages/Forecast.jsx'
 import Anomalies from './pages/Anomalies.jsx'
+import Optimization from './pages/Optimization.jsx'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
             <NavLink to="/" end style={navStyle}>Dashboard</NavLink>
             <NavLink to="/forecast" style={navStyle}>Forecast</NavLink>
             <NavLink to="/anomalies" style={navStyle}>Anomalies</NavLink>
+            <NavLink to="/optimization" style={navStyle}>Optimization</NavLink>
           </nav>
         </div>
         <span style={{ color: 'var(--text-dim)', fontSize: 12 }}>FinOps Forecasting Platform</span>
@@ -28,6 +30,7 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/forecast" element={<Forecast />} />
           <Route path="/anomalies" element={<Anomalies />} />
+          <Route path="/optimization" element={<Optimization />} />
         </Routes>
       </main>
     </div>
