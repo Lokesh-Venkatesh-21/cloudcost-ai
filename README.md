@@ -218,9 +218,3 @@ Covers the data loader, anomaly detector, and core API endpoints.
 - Slack/email alerts for high-severity anomalies
 - Saved budgets vs forecast tracking
 - Multi-cloud cost normalization
-
----
-
-## License
-
-MIT
