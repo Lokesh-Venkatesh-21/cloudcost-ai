@@ -9,10 +9,10 @@ install:
 	cd frontend && npm install
 
 data:
-	$(PYTHON) scripts/generate_sample_cur.py
+	UV_CACHE_DIR=$(UV_CACHE_DIR) uv run python scripts/generate_sample_cur.py
 
 kaggle-data:
-	$(PYTHON) scripts/normalize_kaggle_cloud_budget.py --input $(INPUT) --output data/samples/aws_cur_sample.csv --provider AWS
+	UV_CACHE_DIR=$(UV_CACHE_DIR) uv run python scripts/normalize_kaggle_cloud_budget.py --input $(INPUT) --output data/samples/aws_cur_sample.csv --provider AWS
 
 train:
 	UV_CACHE_DIR=$(UV_CACHE_DIR) MPLCONFIGDIR=$(MPLCONFIGDIR) uv run python scripts/train.py --cur data/samples/aws_cur_sample.csv --horizon 60

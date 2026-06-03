@@ -10,6 +10,7 @@ All training runs are tracked via MLflow.
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -213,6 +214,8 @@ class ProphetXGBForecaster:
     def _log_mlflow(self, df: pd.DataFrame, in_sample: pd.DataFrame) -> None:
         try:
             import mlflow
+
+            mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", "file:./mlflow"))
             mlflow.set_experiment("cloudcost-forecast")
             with mlflow.start_run():
                 mlflow.log_param("horizon_days", self.horizon_days)

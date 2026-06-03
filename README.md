@@ -61,6 +61,13 @@ CloudCost AI is an end-to-end FinOps platform that ingests AWS Cost & Usage Repo
 
 ## Quick Start
 
+### Prerequisites
+
+- Python 3.11
+- [`uv`](https://docs.astral.sh/uv/) for backend dependency management
+- Node.js 20+ and npm for the React frontend
+- Docker and Docker Compose only if you want the containerized path
+
 ### 1. Generate sample AWS CUR data
 
 ```bash
@@ -68,7 +75,7 @@ make install
 make data
 ```
 
-This creates `data/samples/aws_cur_sample.csv` — a realistic two-year AWS Cost & Usage Report with 10 services, multiple accounts, regions, and intentional cost anomalies.
+This creates `data/samples/aws_cur_sample.csv` — a realistic two-year AWS Cost & Usage Report-style file with 10 service SKUs, multiple accounts, regions, and intentional cost anomalies.
 
 ### 2. Optional: normalize a Kaggle FinOps dataset
 
@@ -97,6 +104,7 @@ make run-frontend    # http://localhost:5173
 make run-mlflow      # http://localhost:5000
 
 # Option B: Docker
+make data
 docker-compose up --build
 # Frontend → http://localhost:3000
 # Backend  → http://localhost:8000/docs
@@ -128,6 +136,8 @@ Interactive docs: `http://localhost:8000/docs`.
 2. Residuals are passed to XGBoost with features: day-of-week, day-of-month, month, quarter, weekend flag, month-end flag, lag-{1,7,14,30}, rolling 7/30 means.
 3. Final prediction = Prophet baseline + XGBoost residual correction.
 4. Confidence intervals come from Prophet and are shifted by the residual correction.
+
+If Prophet's compiled Stan backend is unavailable in a local environment, the app falls back to a lightweight seasonal-trend baseline and still applies the XGBoost residual correction. Environments with a working Prophet backend use Prophet automatically.
 
 Metrics logged to MLflow per run: MAE, RMSE, MAPE.
 
